@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>醫美診所管理系統 - 概念展示</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --line-green: #06C755;
+  --line-dark: #4A4A4A;
+  --bg: #F5F5F5;
+  --white: #FFFFFF;
+  --accent: #5B7FFF;
+  --danger: #FF4757;
+  --warning: #FFA502;
+  --success: #2ED573;
+  --text: #2D3436;
+  --text-light: #636E72;
+  --border: #E0E0E0;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Top Header */
+.header {
+  background: var(--white);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+.header-subtitle {
+  font-size: 11px;
+  color: var(--text-light);
+}
+.header-logo {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--accent), #8B5CF6);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* Screen Container */
+.screen {
+  display: none;
+  padding-bottom: 80px;
+  animation: fadeIn 0.3s ease;
+}
+.screen.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: var(--white);
+  display: flex;
+  border-top: 1px solid var(--border);
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.nav-item {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  background: none;
+  font-family: inherit;
+}
+.nav-item .nav-icon { font-size: 22px; display: block; }
+.nav-item .nav-label { font-size: 10px; color: var(--text-light); margin-top: 2px; }
+.nav-item.active .nav-icon { color: var(--accent); }
+.nav-item.active .nav-label { color: var(--accent); font-weight: 600; }
+.nav-item .badge {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 18px);
+  background: var(--danger);
+  color: white;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.nav-item { position: relative; }
+
+/* ===== SCREEN 1: LINE Patient View ===== */
+.line-header {
+  background: var(--line-green);
+  color: white;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.line-header-avatar {
+  width: 40px;
+  height: 40px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.line-header-name { font-size: 16px; font-weight: 600; }
+.line-header-status { font-size: 11px; opacity: 0.85; }
+
+.chat-area {
+  padding: 16px;
+  background: #8CABD9;
+  min-height: 420px;
+}
+.chat-msg {
+  display: flex;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+.chat-msg.bot { justify-content: flex-start; }
+.chat-msg.user { justify-content: flex-end; }
+.chat-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.chat-bubble {
+  max-width: 72%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+.chat-msg.bot .chat-bubble {
+  background: var(--white);
+  border-top-left-radius: 4px;
+}
+.chat-msg.user .chat-bubble {
+  background: var(--line-green);
+  color: white;
+  border-top-right-radius: 4px;
+}
+.chat-time {
+  font-size: 10px;
+  color: rgba(255,255,255,0.7);
+  margin-top: 4px;
+  text-align: right;
+}
+
+/* LINE Rich Menu */
+.line-rich-menu {
+  background: var(--white);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  border-top: 1px solid var(--border);
+}
+.rich-menu-item {
+  padding: 16px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s;
+  border: none;
+  background: var(--white);
+  font-family: inherit;
+}
+.rich-menu-item:active { background: #f0f0f0; }
+.rich-menu-item .rm-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+.rich-menu-item .rm-label { font-size: 12px; color: var(--text); font-weight: 500; }
+
+/* Booking card in chat */
+.booking-card {
+  background: var(--white);
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 260px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.booking-card-header {
+  background: linear-gradient(135deg, var(--accent), #8B5CF6);
+  color: white;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.booking-card-body { padding: 12px; }
+.booking-slot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.booking-slot:last-child { border: none; }
+.booking-slot-time { font-size: 13px; font-weight: 500; }
+.booking-slot-doc { font-size: 11px; color: var(--text-light); }
+.booking-slot-btn {
+  background: var(--line-green);
+  color: white;
+  border: none;
+  padding: 5px 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* ===== SCREEN 2: Dashboard ===== */
+.dashboard-section { padding: 16px; }
+.section-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Stats Cards */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--white);
+  padding: 14px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.stat-label { font-size: 11px; color: var(--text-light); margin-bottom: 4px; }
+.stat-value { font-size: 24px; font-weight: 700; }
+.stat-change {
+  font-size: 11px;
+  margin-top: 2px;
+}
+.stat-change.up { color: var(--success); }
+.stat-change.down { color: var(--danger); }
+
+/* Today's Schedule */
+.schedule-card {
+  background: var(--white);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.schedule-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  gap: 12px;
+  border-bottom: 1px solid #f5f5f5;
+}
+.schedule-item:last-child { border: none; }
+.schedule-time {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  min-width: 50px;
+}
+.schedule-info { flex: 1; }
+.schedule-name { font-size: 14px; font-weight: 500; }
+.schedule-treatment { font-size: 12px; color: var(--text-light); }
+.schedule-status {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.status-confirmed { background: #E8F8F0; color: var(--success); }
+.status-waiting { background: #FFF3E0; color: var(--warning); }
+.status-in-progress { background: #E8EAF6; color: var(--accent); }
+.status-no-show { background: #FFEBEE; color: var(--danger); }
+
+/* ===== SCREEN 3: Treatment Packages ===== */
+.package-card {
+  background: var(--white);
+  border-radius: 12px;
+  margin: 0 16px 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.package-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.package-customer { font-size: 15px; font-weight: 600; }
+.package-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+.tag-active { background: #E8F8F0; color: var(--success); }
+.tag-expiring { background: #FFF3E0; color: var(--warning); }
+.tag-expired { background: #FFEBEE; color: var(--danger); }
+
+.package-name {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 10px;
+}
+.package-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.progress-bar {
+  flex: 1;
+  height: 8px;
+  background: #f0f0f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+.progress-fill.green { background: var(--success); }
+.progress-fill.orange { background: var(--warning); }
+.progress-fill.red { background: var(--danger); }
+.progress-text { font-size: 12px; font-weight: 600; min-width: 60px; text-align: right; }
+
+.package-details {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-light);
+  padding-top: 8px;
+  border-top: 1px solid #f5f5f5;
+}
+.package-amount { font-weight: 600; color: var(--text); }
+
+/* ===== SCREEN 4: Analytics ===== */
+.chart-card {
+  background: var(--white);
+  border-radius: 12px;
+  margin: 0 16px 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.chart-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+/* Simple bar chart */
+.bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding-top: 10px; }
+.bar-item { flex: 1; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.bar {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.8s ease;
+  min-height: 4px;
+}
+.bar-label { font-size: 10px; color: var(--text-light); margin-top: 4px; }
+.bar-value { font-size: 10px; font-weight: 600; margin-bottom: 4px; }
+
+/* Ranking list */
+.ranking-list { list-style: none; }
+.ranking-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f5f5f5;
+  gap: 10px;
+}
+.ranking-item:last-child { border: none; }
+.ranking-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+}
+.rank-1 { background: #FFD700; }
+.rank-2 { background: #C0C0C0; }
+.rank-3 { background: #CD7F32; }
+.rank-other { background: #DDD; color: var(--text-light); }
+.ranking-name { flex: 1; font-size: 13px; }
+.ranking-value { font-size: 13px; font-weight: 600; }
+
+/* Consultant performance */
+.consultant-card {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f5f5f5;
+  gap: 10px;
+}
+.consultant-card:last-child { border: none; }
+.consultant-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: #f0f0f0;
+}
+.consultant-info { flex: 1; }
+.consultant-name { font-size: 13px; font-weight: 500; }
+.consultant-stats { font-size: 11px; color: var(--text-light); }
+.consultant-revenue { font-size: 14px; font-weight: 700; color: var(--accent); }
+
+/* ===== SCREEN 5: Inventory ===== */
+.inventory-item {
+  background: var(--white);
+  border-radius: 12px;
+  margin: 0 16px 10px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.inv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.inv-name { font-size: 14px; font-weight: 600; }
+.inv-alert {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+.alert-low { background: #FFEBEE; color: var(--danger); }
+.alert-ok { background: #E8F8F0; color: var(--success); }
+.alert-warn { background: #FFF3E0; color: var(--warning); }
+
+.inv-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  font-size: 12px;
+}
+.inv-detail-item { text-align: center; }
+.inv-detail-label { color: var(--text-light); margin-bottom: 2px; }
+.inv-detail-value { font-weight: 600; }
+
+.inv-batch {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #f5f5f5;
+  font-size: 12px;
+  color: var(--text-light);
+}
+.inv-batch-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+}
+
+/* Filter tabs */
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.filter-tab {
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--text);
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.filter-tab.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+/* Demo badge */
+.demo-banner {
+  background: linear-gradient(135deg, var(--accent), #8B5CF6);
+  color: white;
+  text-align: center;
+  padding: 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Modal overlay */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  justify-content: center;
+  align-items: flex-end;
+}
+.modal-overlay.show { display: flex; }
+.modal-content {
+  background: var(--white);
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 430px;
+  max-height: 70vh;
+  padding: 20px;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.modal-handle {
+  width: 40px;
+  height: 4px;
+  background: #DDD;
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+.modal-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+/* Confirm button */
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: var(--line-green);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 12px;
+}
+.btn-primary:active { opacity: 0.8; }
+
+.confirm-details {
+  background: #f8f8f8;
+  border-radius: 10px;
+  padding: 14px;
+}
+.confirm-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 14px;
+}
+.confirm-label { color: var(--text-light); }
+.confirm-value { font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">概念展示 — 醫美 LINE 智慧管理系統</div>
+
+<!-- Header -->
+<div class="header">
+  <div>
+    <div class="header-title">醫美管理系統</div>
+    <div class="header-subtitle">概念展示</div>
+  </div>
+  <div class="header-logo">💎</div>
+</div>
+
+<!-- ===== SCREEN 1: LINE Patient Experience ===== -->
+<div class="screen active" id="screen-line">
+  <div class="line-header">
+    <div class="line-header-avatar">🏥</div>
+    <div>
+      <div class="line-header-name">美麗佳人醫美診所</div>
+      <div class="line-header-status">官方帳號 ・ 通常即時回覆</div>
+    </div>
+  </div>
+
+  <div class="chat-area">
+    <div class="chat-msg bot">
+      <div class="chat-avatar">🏥</div>
+      <div>
+        <div class="chat-bubble">
+          嗨～歡迎來到美麗佳人醫美！😊<br>
+          我是AI小助手，請問需要什麼服務呢？<br><br>
+          1️⃣ 預約諮詢<br>
+          2️⃣ 查詢療程方案<br>
+          3️⃣ 查看我的療程包<br>
+          4️⃣ 術後照片上傳
+        </div>
+        <div class="chat-time">下午 2:30</div>
+      </div>
+    </div>
+
+    <div class="chat-msg user">
+      <div>
+        <div class="chat-bubble">我想預約下週的皮秒雷射</div>
+        <div class="chat-time">下午 2:31</div>
+      </div>
+    </div>
+
+    <div class="chat-msg bot">
+      <div class="chat-avatar">🏥</div>
+      <div>
+        <div class="chat-bubble">
+          好的！為您查詢皮秒雷射的可預約時段 ✨<br><br>
+          陳醫師 (皮秒專科) 下週可約時段：
+        </div>
+        <div style="margin-top: 8px;">
+          <div class="booking-card">
+            <div class="booking-card-header">📅 皮秒雷射 — 可預約時段</div>
+            <div class="booking-card-body">
+              <div class="booking-slot">
+                <div>
+                  <div class="booking-slot-time">週二 3/17 14:00</div>
+                  <div class="booking-slot-doc">陳醫師</div>
+                </div>
+                <button class="booking-slot-btn" onclick="showBookingModal()">預約</button>
+              </div>
+              <div class="booking-slot">
+                <div>
+                  <div class="booking-slot-time">週三 3/18 10:00</div>
+                  <div class="booking-slot-doc">陳醫師</div>
+                </div>
+                <button class="booking-slot-btn" onclick="showBookingModal()">預約</button>
+              </div>
+              <div class="booking-slot">
+                <div>
+                  <div class="booking-slot-time">週五 3/20 15:30</div>
+                  <div class="booking-slot-doc">陳醫師</div>
+                </div>
+                <button class="booking-slot-btn" onclick="showBookingModal()">預約</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-time">下午 2:31</div>
+      </div>
+    </div>
+
+    <div class="chat-msg bot">
+      <div class="chat-avatar">🏥</div>
+      <div>
+        <div class="chat-bubble">
+          💡 提醒您：您的「皮秒雷射5次療程包」還剩 <b>3次</b> 未使用，有效期至 2026/09/30
+        </div>
+        <div class="chat-time">下午 2:31</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="line-rich-menu">
+    <button class="rich-menu-item" onclick="showBookingModal()">
+      <span class="rm-icon">📅</span>
+      <span class="rm-label">線上預約</span>
+    </button>
+    <button class="rich-menu-item" onclick="switchScreen('packages')">
+      <span class="rm-icon">💆</span>
+      <span class="rm-label">我的療程</span>
+    </button>
+    <button class="rich-menu-item">
+      <span class="rm-icon">📸</span>
+      <span class="rm-label">術後上傳</span>
+    </button>
+    <button class="rich-menu-item">
+      <span class="rm-icon">💰</span>
+      <span class="rm-label">LINE Pay</span>
+    </button>
+    <button class="rich-menu-item">
+      <span class="rm-icon">🎁</span>
+      <span class="rm-label">優惠活動</span>
+    </button>
+    <button class="rich-menu-item">
+      <span class="rm-icon">📞</span>
+      <span class="rm-label">聯繫客服</span>
+    </button>
+  </div>
+</div>
+
+<!-- ===== SCREEN 2: Clinic Dashboard ===== -->
+<div class="screen" id="screen-dashboard">
+  <div class="dashboard-section">
+    <div class="section-title">📊 今日總覽 — 3月13日（四）</div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">今日預約</div>
+        <div class="stat-value">18</div>
+        <div class="stat-change up">↑ 3 較上週同日</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">今日營收</div>
+        <div class="stat-value" style="font-size:20px">NT$186,500</div>
+        <div class="stat-change up">↑ 12% 較昨日</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">LINE未讀訊息</div>
+        <div class="stat-value" style="color: var(--warning);">7</div>
+        <div class="stat-change down">3則等待超過30分鐘</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">今日爽約率</div>
+        <div class="stat-value" style="color: var(--danger);">11%</div>
+        <div class="stat-change">2人未到（已LINE提醒）</div>
+      </div>
+    </div>
+
+    <div class="section-title">🕐 今日排程</div>
+    <div class="schedule-card">
+      <div class="schedule-item">
+        <div class="schedule-time">09:30</div>
+        <div class="schedule-info">
+          <div class="schedule-name">王小明</div>
+          <div class="schedule-treatment">玻尿酸填充 ・ 陳醫師</div>
+        </div>
+        <span class="schedule-status status-confirmed">已到</span>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time">10:00</div>
+        <div class="schedule-info">
+          <div class="schedule-name">李美華</div>
+          <div class="schedule-treatment">皮秒雷射 ・ 陳醫師</div>
+        </div>
+        <span class="schedule-status status-in-progress">進行中</span>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time">11:00</div>
+        <div class="schedule-info">
+          <div class="schedule-name">張雅婷</div>
+          <div class="schedule-treatment">肉毒桿菌 ・ 林醫師</div>
+        </div>
+        <span class="schedule-status status-waiting">等候中</span>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time">14:00</div>
+        <div class="schedule-info">
+          <div class="schedule-name">陳建志</div>
+          <div class="schedule-treatment">音波拉提 ・ 陳醫師</div>
+        </div>
+        <span class="schedule-status status-confirmed">已確認</span>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time">14:30</div>
+        <div class="schedule-info">
+          <div class="schedule-name">林佳蓉</div>
+          <div class="schedule-treatment">皮秒雷射 ・ 林醫師</div>
+        </div>
+        <span class="schedule-status status-no-show">未到</span>
+      </div>
+      <div class="schedule-item">
+        <div class="schedule-time">15:00</div>
+        <div class="schedule-info">
+          <div class="schedule-name">黃麗珠</div>
+          <div class="schedule-treatment">初次諮詢 ・ Amy諮詢師</div>
+        </div>
+        <span class="schedule-status status-waiting">等候中</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 3: Treatment Packages ===== -->
+<div class="screen" id="screen-packages">
+  <div class="filter-tabs">
+    <button class="filter-tab active">全部</button>
+    <button class="filter-tab">使用中</button>
+    <button class="filter-tab">即將到期</button>
+    <button class="filter-tab">已結束</button>
+  </div>
+
+  <div class="package-card">
+    <div class="package-header">
+      <div class="package-customer">王小明</div>
+      <span class="package-tag tag-active">使用中</span>
+    </div>
+    <div class="package-name">皮秒雷射 5次療程包 — NT$45,000</div>
+    <div class="package-progress">
+      <div class="progress-bar">
+        <div class="progress-fill green" style="width: 40%"></div>
+      </div>
+      <div class="progress-text">已用 2/5</div>
+    </div>
+    <div class="package-details">
+      <span>購買日：2026/01/15</span>
+      <span>到期日：2026/07/15</span>
+      <span class="package-amount">餘額 NT$27,000</span>
+    </div>
+  </div>
+
+  <div class="package-card">
+    <div class="package-header">
+      <div class="package-customer">李美華</div>
+      <span class="package-tag tag-expiring">即將到期</span>
+    </div>
+    <div class="package-name">玻尿酸填充 3次療程包 — NT$36,000</div>
+    <div class="package-progress">
+      <div class="progress-bar">
+        <div class="progress-fill orange" style="width: 33%"></div>
+      </div>
+      <div class="progress-text">已用 1/3</div>
+    </div>
+    <div class="package-details">
+      <span>購買日：2025/06/20</span>
+      <span>到期日：2026/03/20</span>
+      <span class="package-amount">餘額 NT$24,000</span>
+    </div>
+  </div>
+
+  <div class="package-card">
+    <div class="package-header">
+      <div class="package-customer">張雅婷</div>
+      <span class="package-tag tag-active">使用中</span>
+    </div>
+    <div class="package-name">肉毒全臉 4次療程包 — NT$28,000</div>
+    <div class="package-progress">
+      <div class="progress-bar">
+        <div class="progress-fill green" style="width: 75%"></div>
+      </div>
+      <div class="progress-text">已用 3/4</div>
+    </div>
+    <div class="package-details">
+      <span>購買日：2025/10/01</span>
+      <span>到期日：2026/10/01</span>
+      <span class="package-amount">餘額 NT$7,000</span>
+    </div>
+  </div>
+
+  <div class="package-card">
+    <div class="package-header">
+      <div class="package-customer">陳建志</div>
+      <span class="package-tag tag-expired">已過期</span>
+    </div>
+    <div class="package-name">音波拉提 2次療程包 — NT$52,000</div>
+    <div class="package-progress">
+      <div class="progress-bar">
+        <div class="progress-fill red" style="width: 50%"></div>
+      </div>
+      <div class="progress-text">已用 1/2</div>
+    </div>
+    <div class="package-details">
+      <span>購買日：2025/01/10</span>
+      <span style="color:var(--danger)">已過期：2026/01/10</span>
+      <span class="package-amount">餘額 NT$26,000</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 4: Analytics ===== -->
+<div class="screen" id="screen-analytics">
+  <div class="filter-tabs">
+    <button class="filter-tab active">本月</button>
+    <button class="filter-tab">上月</button>
+    <button class="filter-tab">近三月</button>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">📈 本月營收趨勢（萬）</div>
+    <div class="bar-chart">
+      <div class="bar-item">
+        <div class="bar-value">32</div>
+        <div class="bar" style="height: 50px; background: var(--accent);"></div>
+        <div class="bar-label">W1</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-value">45</div>
+        <div class="bar" style="height: 70px; background: var(--accent);"></div>
+        <div class="bar-label">W2</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-value">38</div>
+        <div class="bar" style="height: 60px; background: var(--accent);"></div>
+        <div class="bar-label">W3</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-value">52</div>
+        <div class="bar" style="height: 85px; background: linear-gradient(var(--accent), #8B5CF6);"></div>
+        <div class="bar-label">W4</div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:10px; font-size:13px;">
+      本月累計 <b style="color:var(--accent); font-size:18px;">NT$1,670,000</b>
+      <span style="color:var(--success); font-size:12px;"> ↑ 15% vs 上月</span>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">🏆 熱門療程 TOP 5</div>
+    <ul class="ranking-list">
+      <li class="ranking-item">
+        <div class="ranking-num rank-1">1</div>
+        <div class="ranking-name">皮秒雷射</div>
+        <div class="ranking-value">NT$520,000</div>
+      </li>
+      <li class="ranking-item">
+        <div class="ranking-num rank-2">2</div>
+        <div class="ranking-name">玻尿酸填充</div>
+        <div class="ranking-value">NT$380,000</div>
+      </li>
+      <li class="ranking-item">
+        <div class="ranking-num rank-3">3</div>
+        <div class="ranking-name">音波拉提</div>
+        <div class="ranking-value">NT$310,000</div>
+      </li>
+      <li class="ranking-item">
+        <div class="ranking-num rank-other">4</div>
+        <div class="ranking-name">肉毒桿菌</div>
+        <div class="ranking-value">NT$260,000</div>
+      </li>
+      <li class="ranking-item">
+        <div class="ranking-num rank-other">5</div>
+        <div class="ranking-name">電波拉皮</div>
+        <div class="ranking-value">NT$200,000</div>
+      </li>
+    </ul>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">👩‍💼 諮詢師績效</div>
+    <div class="consultant-card">
+      <div class="consultant-avatar">👩</div>
+      <div class="consultant-info">
+        <div class="consultant-name">Amy 陳</div>
+        <div class="consultant-stats">成交率 68% ・ 客單價 NT$15,200 ・ 回購率 42%</div>
+      </div>
+      <div class="consultant-revenue">NT$680K</div>
+    </div>
+    <div class="consultant-card">
+      <div class="consultant-avatar">👩</div>
+      <div class="consultant-info">
+        <div class="consultant-name">Bella 林</div>
+        <div class="consultant-stats">成交率 55% ・ 客單價 NT$12,800 ・ 回購率 38%</div>
+      </div>
+      <div class="consultant-revenue">NT$520K</div>
+    </div>
+    <div class="consultant-card">
+      <div class="consultant-avatar">👨</div>
+      <div class="consultant-info">
+        <div class="consultant-name">Chris 王</div>
+        <div class="consultant-stats">成交率 72% ・ 客單價 NT$18,500 ・ 回購率 51%</div>
+      </div>
+      <div class="consultant-revenue">NT$450K</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN 5: Inventory ===== -->
+<div class="screen" id="screen-inventory">
+  <div class="filter-tabs">
+    <button class="filter-tab active">全部</button>
+    <button class="filter-tab">⚠️ 低庫存</button>
+    <button class="filter-tab">即將過期</button>
+    <button class="filter-tab">注射類</button>
+  </div>
+
+  <div class="inventory-item">
+    <div class="inv-header">
+      <div class="inv-name">保妥適 肉毒桿菌 100U</div>
+      <span class="inv-alert alert-low">庫存不足</span>
+    </div>
+    <div class="inv-details">
+      <div class="inv-detail-item">
+        <div class="inv-detail-label">現有庫存</div>
+        <div class="inv-detail-value" style="color:var(--danger)">3 瓶</div>
+      </div>
+      <div class="inv-detail-item">
+        <div class="inv-detail-label">安全庫存</div>
+        <div class="inv-detail-value">10 瓶</div>
+      </div>
+      <div class="inv-detail-item">
+        <div class="inv-detail-label">月均用量</div>
+        <div class="inv-detail-value">15 瓶</div>
+      </div>
+    </div>
+    <div class="inv-batch">
+      <div class="inv-batch-row">
+        <span>批號 BT2026-A12</span>
+        <span>效期 2026/08/15</span>
+        <span>2瓶</span>
+      </div>
+      <div class="inv-batch-row">
+        <span>批號 BT2026-A08</span>
+        <span style="color:var(--warning)">效期 2026/04/20</span>
+        <span>1瓶</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="inventory-item">
+    <div class="inv-header">
+      <div class="inv-name">喬雅登 玻尿酸 1ml</div>
+      <span class="inv-alert alert-ok">正常</span>
+    </div>
+    <div class="inv-details">
+      <div class="inv-detail-item">
+        <div class="inv-detail-label">現有庫存</div>
+        <div class="inv-detail-value">25 支</div>
+      </div>
+      <div class="inv-detail-item">
+        <div class="inv-detail-label">安全庫存</div>
+        <div class="inv-detail-value">10 支</div>
+      </div>
+      <div class="inv-detail-item">
+        <div class="inv-detail-label">月均用量</div>
+        <div class="inv-detail-value">20 支</div>
+      </div>
+    </div>
+    <div class="inv-batch">
+      <div class="inv-batch-row">
+        <span>批號 JV2026-C05</span>
+        <span>效期 2027/03/10</span>
+        <span>15支</span>
+      </div>
+      <div class="inv-batch-row">
+        <span>批號 JV2025-C11</span>
+        <span>效期 2026/11/30</span>
+        <span>10支</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="inventory-item">
+    <div class="inv-header">
+      <div class="inv-name">探索皮秒 蜂巢透鏡</div>
+      <span class="inv-alert alert-warn">需注意</span>
+    </div>
+    <div class="inv-details">
+      <div class="inv-detail-item">
+        <div class="inv-detail-label">已擊發數</div>
+        <div class="inv-detail-value" style="color:var(--warning)">38,500</div>
+      </div>
+      <div class="inv-detail-item">
+        <div class="inv-detail-label">建議更換</div>
+        <div class="inv-detail-value">40,000</div>
+      </div>
+      <div class="inv-detail-item">
+        <div class="inv-detail-label">剩餘</div>
+        <div class="inv-detail-value">1,500發</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="inventory-item">
+    <div class="inv-header">
+      <div class="inv-name">舒顏萃 Sculptra 1瓶</div>
+      <span class="inv-alert alert-ok">正常</span>
+    </div>
+    <div class="inv-details">
+      <div class="inv-detail-item">
+        <div class="inv-detail-label">現有庫存</div>
+        <div class="inv-detail-value">12 瓶</div>
+      </div>
+      <div class="inv-detail-item">
+        <div class="inv-detail-label">安全庫存</div>
+        <div class="inv-detail-value">5 瓶</div>
+      </div>
+      <div class="inv-detail-item">
+        <div class="inv-detail-label">月均用量</div>
+        <div class="inv-detail-value">8 瓶</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Booking Confirmation Modal -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-title">確認預約</div>
+    <div class="confirm-details">
+      <div class="confirm-row">
+        <span class="confirm-label">療程</span>
+        <span class="confirm-value">皮秒雷射</span>
+      </div>
+      <div class="confirm-row">
+        <span class="confirm-label">日期</span>
+        <span class="confirm-value">2026/03/17（二）</span>
+      </div>
+      <div class="confirm-row">
+        <span class="confirm-label">時間</span>
+        <span class="confirm-value">14:00 - 15:00</span>
+      </div>
+      <div class="confirm-row">
+        <span class="confirm-label">醫師</span>
+        <span class="confirm-value">陳醫師</span>
+      </div>
+      <div class="confirm-row">
+        <span class="confirm-label">療程包扣除</span>
+        <span class="confirm-value" style="color:var(--success)">第3次 / 共5次</span>
+      </div>
+      <div class="confirm-row">
+        <span class="confirm-label">費用</span>
+        <span class="confirm-value" style="color:var(--success)">NT$0（療程包內）</span>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="confirmBooking()">✅ 確認預約</button>
+    <button class="btn-primary" style="background: #f0f0f0; color: var(--text-light);" onclick="closeModal()">取消</button>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal-content" style="text-align:center; padding: 40px 20px;">
+    <div style="font-size: 60px; margin-bottom: 16px;">✅</div>
+    <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">預約成功！</div>
+    <div style="font-size: 14px; color: var(--text-light); margin-bottom: 4px;">皮秒雷射 ・ 陳醫師</div>
+    <div style="font-size: 14px; color: var(--text-light); margin-bottom: 16px;">2026/03/17（二）14:00</div>
+    <div style="font-size: 13px; color: var(--text-light); background: #f8f8f8; padding: 12px; border-radius: 10px; margin-bottom: 16px;">
+      📱 預約提醒將於 <b>前一天 14:00</b> 透過LINE自動發送<br>
+      📸 請攜帶術前照片或到場拍攝
+    </div>
+    <button class="btn-primary" onclick="closeSuccess()">完成</button>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchScreen('line')">
+    <span class="nav-icon">💬</span>
+    <span class="nav-label">LINE體驗</span>
+  </button>
+  <button class="nav-item" onclick="switchScreen('dashboard')">
+    <span class="nav-icon">📋</span>
+    <span class="nav-label">今日排程</span>
+    <span class="badge">7</span>
+  </button>
+  <button class="nav-item" onclick="switchScreen('packages')">
+    <span class="nav-icon">💆</span>
+    <span class="nav-label">療程包</span>
+  </button>
+  <button class="nav-item" onclick="switchScreen('analytics')">
+    <span class="nav-icon">📊</span>
+    <span class="nav-label">數據</span>
+  </button>
+  <button class="nav-item" onclick="switchScreen('inventory')">
+    <span class="nav-icon">💉</span>
+    <span class="nav-label">庫存</span>
+  </button>
+</nav>
+
+<script>
+function switchScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showBookingModal() {
+  document.getElementById('bookingModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('bookingModal').classList.remove('show');
+}
+
+function confirmBooking() {
+  document.getElementById('bookingModal').classList.remove('show');
+  document.getElementById('successModal').classList.add('show');
+}
+
+function closeSuccess() {
+  document.getElementById('successModal').classList.remove('show');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('show');
+    }
+  });
+});
+
+// Filter tabs interaction
+document.querySelectorAll('.filter-tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    this.parentElement.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>
