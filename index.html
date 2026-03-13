@@ -815,14 +815,14 @@ body {
 
 <!-- ===== SCREEN 3: Treatment Packages ===== -->
 <div class="screen" id="screen-packages">
-  <div class="filter-tabs">
-    <button class="filter-tab active">全部</button>
-    <button class="filter-tab">使用中</button>
-    <button class="filter-tab">即將到期</button>
-    <button class="filter-tab">已結束</button>
+  <div class="filter-tabs" data-filter-group="packages">
+    <button class="filter-tab active" data-filter="all">全部</button>
+    <button class="filter-tab" data-filter="active">使用中</button>
+    <button class="filter-tab" data-filter="expiring">即將到期</button>
+    <button class="filter-tab" data-filter="expired">已結束</button>
   </div>
 
-  <div class="package-card">
+  <div class="package-card" data-status="active">
     <div class="package-header">
       <div class="package-customer">王小明</div>
       <span class="package-tag tag-active">使用中</span>
@@ -841,7 +841,7 @@ body {
     </div>
   </div>
 
-  <div class="package-card">
+  <div class="package-card" data-status="expiring">
     <div class="package-header">
       <div class="package-customer">李美華</div>
       <span class="package-tag tag-expiring">即將到期</span>
@@ -860,7 +860,7 @@ body {
     </div>
   </div>
 
-  <div class="package-card">
+  <div class="package-card" data-status="active">
     <div class="package-header">
       <div class="package-customer">張雅婷</div>
       <span class="package-tag tag-active">使用中</span>
@@ -879,7 +879,7 @@ body {
     </div>
   </div>
 
-  <div class="package-card">
+  <div class="package-card" data-status="expired">
     <div class="package-header">
       <div class="package-customer">陳建志</div>
       <span class="package-tag tag-expired">已過期</span>
@@ -901,10 +901,10 @@ body {
 
 <!-- ===== SCREEN 4: Analytics ===== -->
 <div class="screen" id="screen-analytics">
-  <div class="filter-tabs">
-    <button class="filter-tab active">本月</button>
-    <button class="filter-tab">上月</button>
-    <button class="filter-tab">近三月</button>
+  <div class="filter-tabs" data-filter-group="analytics">
+    <button class="filter-tab active" data-filter="current">本月</button>
+    <button class="filter-tab" data-filter="last">上月</button>
+    <button class="filter-tab" data-filter="quarter">近三月</button>
   </div>
 
   <div class="chart-card">
@@ -999,14 +999,14 @@ body {
 
 <!-- ===== SCREEN 5: Inventory ===== -->
 <div class="screen" id="screen-inventory">
-  <div class="filter-tabs">
-    <button class="filter-tab active">全部</button>
-    <button class="filter-tab">⚠️ 低庫存</button>
-    <button class="filter-tab">即將過期</button>
-    <button class="filter-tab">注射類</button>
+  <div class="filter-tabs" data-filter-group="inventory">
+    <button class="filter-tab active" data-filter="all">全部</button>
+    <button class="filter-tab" data-filter="low">⚠️ 低庫存</button>
+    <button class="filter-tab" data-filter="expiring">即將過期</button>
+    <button class="filter-tab" data-filter="injectable">注射類</button>
   </div>
 
-  <div class="inventory-item">
+  <div class="inventory-item" data-inv="low injectable expiring">
     <div class="inv-header">
       <div class="inv-name">保妥適 肉毒桿菌 100U</div>
       <span class="inv-alert alert-low">庫存不足</span>
@@ -1039,7 +1039,7 @@ body {
     </div>
   </div>
 
-  <div class="inventory-item">
+  <div class="inventory-item" data-inv="injectable">
     <div class="inv-header">
       <div class="inv-name">喬雅登 玻尿酸 1ml</div>
       <span class="inv-alert alert-ok">正常</span>
@@ -1072,7 +1072,7 @@ body {
     </div>
   </div>
 
-  <div class="inventory-item">
+  <div class="inventory-item" data-inv="equipment">
     <div class="inv-header">
       <div class="inv-name">探索皮秒 蜂巢透鏡</div>
       <span class="inv-alert alert-warn">需注意</span>
@@ -1093,7 +1093,7 @@ body {
     </div>
   </div>
 
-  <div class="inventory-item">
+  <div class="inventory-item" data-inv="injectable">
     <div class="inv-header">
       <div class="inv-name">舒顏萃 Sculptra 1瓶</div>
       <span class="inv-alert alert-ok">正常</span>
@@ -1231,6 +1231,64 @@ document.querySelectorAll('.filter-tab').forEach(tab => {
   tab.addEventListener('click', function() {
     this.parentElement.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
     this.classList.add('active');
+
+    var group = this.parentElement.getAttribute('data-filter-group');
+    var filter = this.getAttribute('data-filter');
+
+    if (group === 'packages') {
+      document.querySelectorAll('.package-card').forEach(function(card) {
+        if (filter === 'all' || card.getAttribute('data-status') === filter) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    if (group === 'inventory') {
+      document.querySelectorAll('.inventory-item').forEach(function(item) {
+        var tags = item.getAttribute('data-inv') || '';
+        if (filter === 'all' || tags.indexOf(filter) !== -1) {
+          item.style.display = 'block';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+
+    if (group === 'analytics') {
+      var chartCards = document.querySelectorAll('#screen-analytics .chart-card');
+      var summaryEl = document.querySelector('#screen-analytics .chart-card .bar-chart').parentElement;
+      var bars = summaryEl.querySelectorAll('.bar');
+      var vals = summaryEl.querySelectorAll('.bar-value');
+      var totalEl = summaryEl.querySelector('b');
+      var changeEl = summaryEl.querySelector('span[style]');
+      if (filter === 'current') {
+        bars[0].style.height='50px'; vals[0].textContent='32';
+        bars[1].style.height='70px'; vals[1].textContent='45';
+        bars[2].style.height='60px'; vals[2].textContent='38';
+        bars[3].style.height='85px'; vals[3].textContent='52';
+        totalEl.textContent='NT$1,670,000';
+        changeEl.innerHTML=' ↑ 15% vs 上月';
+        changeEl.style.color='var(--success)';
+      } else if (filter === 'last') {
+        bars[0].style.height='45px'; vals[0].textContent='28';
+        bars[1].style.height='55px'; vals[1].textContent='35';
+        bars[2].style.height='65px'; vals[2].textContent='41';
+        bars[3].style.height='70px'; vals[3].textContent='44';
+        totalEl.textContent='NT$1,480,000';
+        changeEl.innerHTML=' ↑ 8% vs 前月';
+        changeEl.style.color='var(--success)';
+      } else if (filter === 'quarter') {
+        bars[0].style.height='55px'; vals[0].textContent='138';
+        bars[1].style.height='65px'; vals[1].textContent='162';
+        bars[2].style.height='75px'; vals[2].textContent='185';
+        bars[3].style.height='0px'; vals[3].textContent='';
+        totalEl.textContent='NT$4,850,000';
+        changeEl.innerHTML=' 近三月累計';
+        changeEl.style.color='var(--text-light)';
+      }
+    }
   });
 });
 </script>
